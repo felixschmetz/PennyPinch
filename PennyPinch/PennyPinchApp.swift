@@ -9,9 +9,12 @@ import SwiftUI
 
 @main
 struct PennyPinchApp: App {
+    @State private var store = BudgetStore()
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(store)
         }
     }
 }

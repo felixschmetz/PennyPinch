@@ -8,17 +8,19 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(BudgetStore.self) private var store
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        if store.budget == nil {
+            SetupView()
+        } else {
+            DashboardView()
         }
-        .padding()
     }
 }
 
 #Preview {
+    let store = BudgetStore()
     ContentView()
+        .environment(store)
 }
