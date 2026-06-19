@@ -11,7 +11,7 @@ struct DashboardView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 28) {
+                VStack(spacing: 32) {
 
                     // Gauge
                     GaugeRingView(
@@ -21,36 +21,35 @@ struct DashboardView: View {
                     )
                     .padding(.top, 8)
 
-                    // Summary row
-                    HStack(spacing: 0) {
-                        summaryCell(title: "Daily Budget", value: store.formatted(store.dailyAllowance))
-                        Divider().frame(height: 40)
-                        summaryCell(title: "Spent Today", value: store.formatted(store.spentToday))
+                    // Stats grid: 2×2 with hair-line separators, no card
+                    VStack(spacing: 0) {
+                        HStack(spacing: 0) {
+                            summaryCell(title: "Daily Budget", value: store.formatted(store.dailyAllowance))
+                            Rectangle().fill(Sol.base02).frame(width: 1, height: 36)
+                            summaryCell(title: "Spent Today", value: store.formatted(store.spentToday))
+                        }
+                        Rectangle().fill(Sol.base02).frame(height: 1)
+                        HStack(spacing: 0) {
+                            summaryCell(title: "Month Budget", value: store.formatted(store.budget?.monthlyAmount ?? 0))
+                            Rectangle().fill(Sol.base02).frame(width: 1, height: 36)
+                            summaryCell(
+                                title: "Remaining",
+                                value: store.formatted(store.remainingBudget),
+                                valueColor: store.remainingBudget >= 0 ? Sol.base1 : Sol.red
+                            )
+                        }
                     }
-                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 14))
-                    .padding(.horizontal)
-
-                    // Monthly overview
-                    HStack(spacing: 0) {
-                        summaryCell(title: "Month Budget", value: store.formatted(store.budget?.monthlyAmount ?? 0))
-                        Divider().frame(height: 40)
-                        summaryCell(
-                            title: "Remaining",
-                            value: store.formatted(store.remainingBudget),
-                            valueColor: store.remainingBudget >= 0 ? .primary : .red
-                        )
-                    }
-                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 14))
                     .padding(.horizontal)
 
                     // Expenses with day navigation
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 12) {
                         HStack {
                             Button {
                                 selectedDate = Calendar.current.date(byAdding: .day, value: -1, to: selectedDate)!
                             } label: {
                                 Image(systemName: "chevron.left")
                                     .fontWeight(.semibold)
+                                    .foregroundStyle(Sol.cyan)
                             }
                             .disabled({
                                 guard let startDate = store.budget?.startDate else { return true }
@@ -63,6 +62,7 @@ struct DashboardView: View {
                                  ? "Today's Expenses"
                                  : selectedDate.formatted(.dateTime.weekday(.wide).month().day()))
                                 .font(.headline)
+                                .foregroundStyle(Sol.base1)
 
                             Spacer()
 
@@ -71,6 +71,7 @@ struct DashboardView: View {
                             } label: {
                                 Image(systemName: "chevron.right")
                                     .fontWeight(.semibold)
+                                    .foregroundStyle(Sol.cyan)
                             }
                             .disabled(Calendar.current.isDateInToday(selectedDate))
                         }
@@ -80,7 +81,7 @@ struct DashboardView: View {
                         if dayExpenses.isEmpty {
                             Text(Calendar.current.isDateInToday(selectedDate) ? "No expenses yet today." : "No expenses on this day.")
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Sol.base01)
                                 .frame(maxWidth: .infinity, alignment: .center)
                                 .padding(.vertical, 24)
                         } else {
@@ -88,29 +89,33 @@ struct DashboardView: View {
                                 ForEach(dayExpenses) { expense in
                                     ExpenseRowView(expense: expense, formatted: store.formatted)
                                         .padding(.horizontal)
-                                        .padding(.vertical, 8)
+                                        .padding(.vertical, 10)
                                         .contentShape(Rectangle())
                                         .onTapGesture { expenseToEdit = expense }
                                     if expense.id != dayExpenses.last?.id {
-                                        Divider().padding(.leading)
+                                        Rectangle()
+                                            .fill(Sol.base02)
+                                            .frame(height: 1)
                                     }
                                 }
                             }
-                            .background(.quaternary, in: RoundedRectangle(cornerRadius: 14))
-                            .padding(.horizontal)
                         }
                     }
                 }
-                .padding(.bottom, 24)
+                .padding(.bottom, 32)
             }
+            .background(Sol.base03)
+            .toolbarBackground(Sol.base03, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 1) {
                         Text("PennyPinch")
                             .font(.headline)
+                            .foregroundStyle(Sol.base1)
                         Text(store.currentDay, format: .dateTime.weekday(.wide).month(.wide).day())
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Sol.base01)
                     }
                 }
                 ToolbarItem(placement: .topBarLeading) {
@@ -118,6 +123,7 @@ struct DashboardView: View {
                         showSettings = true
                     } label: {
                         Image(systemName: "gearshape")
+                            .foregroundStyle(Sol.cyan)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -125,6 +131,7 @@ struct DashboardView: View {
                         showAddExpense = true
                     } label: {
                         Image(systemName: "plus")
+                            .foregroundStyle(Sol.cyan)
                     }
                 }
             }
@@ -139,23 +146,26 @@ struct DashboardView: View {
             .sheet(isPresented: $showAddExpense) {
                 AddExpenseView(targetDate: selectedDate)
                     .presentationDetents([.medium])
+                    .presentationBackground(Sol.base03)
             }
             .sheet(item: $expenseToEdit) { expense in
                 AddExpenseView(expenseToEdit: expense)
                     .presentationDetents([.medium])
+                    .presentationBackground(Sol.base03)
             }
             .sheet(isPresented: $showSettings) {
                 SetupView(onCancel: { showSettings = false })
+                    .presentationBackground(Sol.base03)
             }
         }
     }
 
     @ViewBuilder
-    private func summaryCell(title: String, value: String, valueColor: Color = .primary) -> some View {
+    private func summaryCell(title: String, value: String, valueColor: Color = Sol.base1) -> some View {
         VStack(spacing: 4) {
             Text(title)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Sol.base01)
                 .textCase(.uppercase)
             Text(value)
                 .font(.headline)
@@ -172,4 +182,5 @@ struct DashboardView: View {
     let store = BudgetStore()
     DashboardView()
         .environment(store)
+        .preferredColorScheme(.dark)
 }

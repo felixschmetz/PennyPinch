@@ -20,13 +20,14 @@ struct SetupView: View {
                 VStack(spacing: 8) {
                     Image(systemName: "centsign.circle.fill")
                         .font(.system(size: 64))
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Sol.cyan)
                     Text("PennyPinch")
                         .font(.largeTitle)
                         .fontWeight(.bold)
+                        .foregroundStyle(Sol.base1)
                     Text("Set your monthly budget to get started.")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Sol.base01)
                         .multilineTextAlignment(.center)
                 }
 
@@ -35,26 +36,28 @@ struct SetupView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Monthly Budget")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Sol.base01)
                             .textCase(.uppercase)
                         HStack {
                             Text(currencySymbol(for: currencyCode))
                                 .font(.title2)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Sol.base01)
                             TextField("0.00", text: $amountText)
                                 .font(.title2)
+                                .foregroundStyle(Sol.base1)
+                                .tint(Sol.cyan)
                                 .keyboardType(.decimalPad)
                                 .onChange(of: amountText) { showError = false }
                         }
                         .padding()
-                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
+                        .background(Sol.base02, in: RoundedRectangle(cornerRadius: 12))
                     }
 
                     // Currency picker
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Currency")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Sol.base01)
                             .textCase(.uppercase)
                         Picker("Currency", selection: $currencyCode) {
                             ForEach(supportedCurrencies, id: \.self) { code in
@@ -62,15 +65,16 @@ struct SetupView: View {
                             }
                         }
                         .pickerStyle(.menu)
+                        .tint(Sol.cyan)
                         .padding()
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
+                        .background(Sol.base02, in: RoundedRectangle(cornerRadius: 12))
                     }
 
                     if showError {
                         Text("Please enter a valid amount greater than zero.")
                             .font(.caption)
-                            .foregroundStyle(.red)
+                            .foregroundStyle(Sol.red)
                     }
                 }
                 .padding(.horizontal)
@@ -80,24 +84,28 @@ struct SetupView: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(.green)
-                        .foregroundStyle(.white)
+                        .background(Sol.cyan)
+                        .foregroundStyle(Sol.base03)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
                 .padding(.horizontal)
 
                 Spacer()
             }
+            .background(Sol.base03)
+            .toolbarBackground(Sol.base03, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 if onCancel != nil {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") { onCancel?() }
+                            .foregroundStyle(Sol.base01)
                     }
                 }
             }
             .onAppear {
                 if let budget = store.budget {
-                    amountText = String(budget.monthlyAmount)
+                    amountText = String(format: "%g", budget.monthlyAmount)
                     currencyCode = budget.currencyCode
                 }
             }
@@ -124,4 +132,5 @@ struct SetupView: View {
     let store = BudgetStore()
     SetupView()
         .environment(store)
+        .preferredColorScheme(.dark)
 }

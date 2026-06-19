@@ -8,6 +8,14 @@ final class BudgetStore {
 
     init() {
         load()
+        NSUbiquitousKeyValueStore.default.synchronize()
+        NotificationCenter.default.addObserver(
+            forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
+            object: NSUbiquitousKeyValueStore.default,
+            queue: .main
+        ) { [weak self] _ in
+            self?.load()
+        }
     }
 
     // MARK: - Computed: Calendar helpers
@@ -135,12 +143,14 @@ final class BudgetStore {
 
     // MARK: - Persistence
 
+    private let kv = NSUbiquitousKeyValueStore.default
+
     private func load() {
-        if let data = UserDefaults.standard.data(forKey: "budget"),
+        if let data = kv.data(forKey: "budget"),
            let decoded = try? JSONDecoder().decode(Budget.self, from: data) {
             budget = decoded
         }
-        if let data = UserDefaults.standard.data(forKey: "expenses"),
+        if let data = kv.data(forKey: "expenses"),
            let decoded = try? JSONDecoder().decode([Expense].self, from: data) {
             expenses = decoded
         }
@@ -148,10 +158,11 @@ final class BudgetStore {
 
     private func save() {
         if let budget, let data = try? JSONEncoder().encode(budget) {
-            UserDefaults.standard.set(data, forKey: "budget")
+            kv.set(data, forKey: "budget")
         }
         if let data = try? JSONEncoder().encode(expenses) {
-            UserDefaults.standard.set(data, forKey: "expenses")
+            kv.set(data, forKey: "expenses")
         }
+        kv.synchronize()
     }
 }

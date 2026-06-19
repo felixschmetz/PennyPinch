@@ -10,19 +10,19 @@ struct ExpenseRowView: View {
                 if expense.note.isEmpty {
                     Text("No description")
                         .italic()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Sol.base01)
                 } else {
                     Text(expense.note)
-                        .foregroundStyle(.primary)
+                        .foregroundStyle(Sol.base1)
                 }
                 Text(expense.date, format: .dateTime.hour().minute())
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Sol.base01)
             }
             Spacer()
             Text(formatted(expense.amount))
                 .font(.headline)
-                .foregroundStyle(.primary)
+                .foregroundStyle(Sol.base1)
         }
         .padding(.vertical, 2)
     }
